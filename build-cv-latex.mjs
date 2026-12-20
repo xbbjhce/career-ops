@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { readFile, writeFile, stat } from 'fs/promises';
+import { assertTemplateCvAllowed } from './lib/authoritative-cv-preflight.mjs';
 import { existsSync } from 'fs';
 import { resolve, dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -156,6 +157,13 @@ async function main() {
   if (args.includes('--test')) {
     await runSelfTest();
     return;
+  }
+
+  try {
+    assertTemplateCvAllowed();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
   }
 
   const [inputPath, outputPath] = args;

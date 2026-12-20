@@ -47,6 +47,7 @@ import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+import { assertAuthoritativeCvIfRequired } from './lib/authoritative-cv-preflight.mjs';
 import { findExperienceSections, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -613,6 +614,12 @@ function runSelfTest() {
 
 export function runCli(args = process.argv.slice(2)) {
   if (args.length === 1 && args[0] === '--self-test') return runSelfTest();
+  try {
+    assertAuthoritativeCvIfRequired();
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
+    return 1;
+  }
   let targetArg = '';
   let sourcePath = DEFAULT_SOURCE;
   for (let i = 0; i < args.length; i++) {

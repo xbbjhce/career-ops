@@ -62,6 +62,7 @@ import { spawnSync } from 'child_process';
 import { normalizeCompany } from './tracker-utils.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+import { assertAuthoritativeCvIfRequired } from './lib/authoritative-cv-preflight.mjs';
 import {
   boldLineText, findExperienceSections, headingText, toPlainText, EXPERIENCE_HEADING_NAMES,
 } from './lib/cv-markdown.mjs';
@@ -733,6 +734,12 @@ if (isMainModule(import.meta.url)) {
   } else if (selfTestMode) {
     runSelfTest();
   } else {
+    try {
+      assertAuthoritativeCvIfRequired();
+    } catch (error) {
+      console.error(error.message);
+      process.exit(1);
+    }
     if (!payloadPathArg || !existsSync(payloadPathArg)) {
       console.error('Usage: node cv-title-check.mjs <tailored-cv-payload.json> [--summary]');
       console.error('       node cv-title-check.mjs --self-test');

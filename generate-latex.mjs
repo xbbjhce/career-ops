@@ -28,6 +28,7 @@ import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { validateFlags } from './lib/cli-flags.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+import { assertTemplateCvAllowed } from './lib/authoritative-cv-preflight.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -390,6 +391,7 @@ async function main() {
     process.exit(1);
   }
 
+  assertTemplateCvAllowed();
   const absPath = resolve(inputPath);
   let content;
   try {

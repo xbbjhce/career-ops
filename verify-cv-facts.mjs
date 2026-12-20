@@ -16,6 +16,7 @@ import { existsSync, readFileSync } from 'fs';
 import { isAbsolute, join, basename } from 'path';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+import { assertAuthoritativeCvIfRequired } from './lib/authoritative-cv-preflight.mjs';
 
 // Two roots, because this gate compares user-layer files against a user-layer
 // config and previously resolved neither from the user's data root.
@@ -2870,6 +2871,12 @@ export function runCli(args = process.argv.slice(2)) {
   if (parsed.help || !parsed.targetArg) {
     console.log(usage());
     return parsed.help ? 0 : 1;
+  }
+  try {
+    assertAuthoritativeCvIfRequired();
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
+    return 1;
   }
   const targetPath = resolveInputPath(parsed.targetArg);
   if (!existsSync(targetPath)) {

@@ -49,6 +49,7 @@ import { randomUUID } from 'node:crypto';
 import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
 import { readStyleTokens, injectThemeStyle, readCvSectionOrder, readLockedSections } from './theme-style.mjs';
 import { validateCvExperienceOrder } from './cv-experience-order.mjs';
+import { assertAuthoritativeCvIfRequired, assertTemplateCvAllowed } from './lib/authoritative-cv-preflight.mjs';
 import { resolvePdfIndexPath, resolveTrackerPath, resolveWorkspaceRootFor, writeFileAtomic } from './tracker-utils.mjs';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -1575,6 +1576,7 @@ async function runFactGate(html, label) {
  * @returns {Promise<{outputPath: string, pageCount: number, size: number}>}
  */
 async function generatePDF() {
+  assertAuthoritativeCvIfRequired();
   const args = process.argv.slice(2);
   let skipFactCheck = false;
 
@@ -1656,6 +1658,8 @@ async function generatePDF() {
     console.error(`Invalid --kind "${kindFlag}". Use: ${ARTIFACT_KINDS.join(', ')}`);
     process.exit(1);
   }
+
+  if (resolveArtifactKind(kindFlag, outputPath).kind === 'cv') assertTemplateCvAllowed();
 
   if (!Number.isInteger(maxPages) || maxPages < 1) {
     console.error(`Invalid --max-pages "${maxPagesInput}". Use a positive integer, e.g. --max-pages=1 or --max-pages=2.`);
@@ -1933,6 +1937,7 @@ async function runBatchFromManifest(manifestPath, globals) {
       // (resolve() ignores the base when the tail is absolute).
       const entryInput = resolve(manifestDir, spec.input);
       const entryOutput = resolve(manifestDir, spec.output);
+      if (resolveArtifactKind(entryKind, entryOutput).kind === 'cv') assertTemplateCvAllowed();
 
       // Path-containment guards (realpath-based): keep the read and write inside
       // the tracker workspace even through a symlinked ancestor. A batch
@@ -2171,6 +2176,8 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
   if (!artifactKind) {
     throw new Error(`Invalid artifact kind "${opts.kind}". Use: ${ARTIFACT_KINDS.join(', ')}`);
   }
+
+  if (artifactKind === 'cv') assertTemplateCvAllowed(opts.workspaceRoot || getCareerOpsRoot());
 
   // Reject an escaping destination before creating directories, launching
   // Chromium, or writing any renderer temporary files (#2844).
