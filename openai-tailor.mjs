@@ -22,6 +22,7 @@ import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { assertTemplateCvAllowed } from './lib/authoritative-cv-preflight.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
 import { readLockedSections } from './theme-style.mjs';
@@ -149,6 +150,15 @@ if (!existsSync(jdPath)) {
 }
 if (!existsSync(reportPath)) {
   console.error(`❌  Report file not found: ${reportPath}`);
+  process.exit(1);
+}
+
+// A registered Word master rules out template tailoring. Checked before the CV
+// is read, so nothing is sent or written.
+try {
+  assertTemplateCvAllowed();
+} catch (error) {
+  console.error(`❌  ${error.message}`);
   process.exit(1);
 }
 

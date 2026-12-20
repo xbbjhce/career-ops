@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -121,4 +122,62 @@ test('renderHtmlToPdf refuses a CV but still renders a cover letter', t => {
   assert.match(result.stdout, /^cv: Use the registered Word master/m, result.stderr);
   assert.match(result.stdout, /^cover: .*reached-page/m, result.stderr);
   assert.equal(existsSync(f.at('cv-direct.pdf')), false);
+});
+
+// openai-tailor sends the CV to an endpoint, so a local server counts requests.
+async function tailor(t, f) {
+  let requests = 0;
+  const server = createServer((req, res) => {
+    requests += 1;
+    req.resume();
+    req.on('end', () => {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ choices: [{ finish_reason: 'stop',
+        message: { content: '<!DOCTYPE html><html><body><p>Alex Example</p></body></html>' } }] }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  writeFileSync(join(f.root, 'config', 'profile.yml'), 'name: Alex Example\n');
+  writeFileSync(join(f.root, 'jd.txt'), 'Support Engineer. Troubleshoot customer issues.\n');
+  writeFileSync(join(f.root, '001-acme.md'), '# Acme - Support Engineer\n');
+  const env = { ...process.env, CAREER_OPS_ROOT: f.root };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('OPENAI_') || key === 'CAREER_OPS_PROFILE' || key === 'CAREER_OPS_MAX_TOKENS') delete env[key];
+  }
+  const child = spawn(process.execPath, [join(repoRoot, 'openai-tailor.mjs'), '--jd', 'jd.txt', '--report', '001-acme.md',
+    '--url', `http://127.0.0.1:${server.address().port}/v1`, '--model', 'test-model'], { cwd: f.root, env, timeout: 60000 });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', chunk => { stdout += chunk; });
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  const status = await new Promise(resolve => child.on('close', resolve));
+  return { status, stdout, stderr, requests };
+}
+
+for (const [label, options, drop, expected] of [
+  ['a registered master', {}, [], TEMPLATE_REFUSED],
+  ['a stale cv.md', { stale: true }, [], BLOCKED],
+  ['a registration with its marker removed', {}, ['config/cv-authority-required'], /marker is missing/],
+]) {
+  test(`openai-tailor.mjs sends and writes nothing for ${label}`, async t => {
+    const f = fixture(t, options);
+    for (const path of drop) rmSync(join(f.root, path));
+    const before = f.outputs();
+    const result = await tailor(t, f);
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stderr, expected);
+    assert.equal(result.requests, 0);
+    assert.deepEqual(f.outputs(), before);
+  });
+}
+
+test('openai-tailor.mjs still works for an unregistered install', async t => {
+  const f = fixture(t);
+  rmSync(join(f.root, 'config', 'cv-authority-required'));
+  rmSync(join(f.root, 'documents'), { recursive: true });
+  const result = await tailor(t, f);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.requests, 1);
+  assert.ok(f.outputs().includes('cv-alex-example-001-acme.html'), f.outputs().join(', '));
 });
