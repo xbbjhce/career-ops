@@ -1,5 +1,7 @@
 # Mode: apply — Live Application Assistant (Singapore market)
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 > Apply `voice-dna.md` (if present) to free-text answers and cover-letter fields — full guardrail, conversational voice included (Tier 1 + 2). See `_writing.md` → Voice DNA.
 
 Interactive mode for when the candidate is filling out a Singapore application

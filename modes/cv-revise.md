@@ -1,5 +1,9 @@
 # Mode: cv-revise — Existing CV revision and Word export
 
+## Authoritative CV integrity preflight (mandatory, including direct invocation)
+
+Before reading `cv.md` or using the registered master, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on JSON `status: "PASS"` and exit code 0. On `BLOCKED`, stop and report the receipt; never select an older master or rewrite/approve `cv.md` automatically. The DOCX helper repeats this preflight itself.
+
 ## Purpose
 
 Revise an existing CV or export an approved CV to Word without

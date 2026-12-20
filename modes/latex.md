@@ -1,5 +1,9 @@
 # Mode: latex — LaTeX/Overleaf CV Export
 
+## Authoritative CV integrity preflight (mandatory, including direct invocation)
+
+Before reading `cv.md` or tailoring candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on JSON `status: "PASS"` and exit code 0. On `BLOCKED`, stop and report the receipt; never fall back to an older CV or rewrite/approve the derivative.
+
 Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `tectonic` or `pdflatex`.
 
 ## Pipeline

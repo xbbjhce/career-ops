@@ -1,5 +1,7 @@
 # 模式: apply — 即時表單填寫助理
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 當求職者在本專案啟動的 Playwright 瀏覽器中填寫職缺投遞表單時，這個即時助理能讀取當前畫面內容、調出該職缺的歷史評估報告，並為表單中每一個開放式或選擇式問題產生個人化的高品質回答草稿。
 
 ## 執行需求

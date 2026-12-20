@@ -1,5 +1,7 @@
 # Mode: apply -- Live-assistent til ansøgningsformularer
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 Interaktiv mode til det øjeblik, hvor kandidaten udfylder en ansøgningsformular i den Playwright-browser, dette projekt starter. Den læser, hvad der er på skærmen, indlæser konteksten fra opslagets tidligere evaluering og genererer personaliserede svar til hvert spørgsmål i formularen.
 
 ## Forudsætninger

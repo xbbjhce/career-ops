@@ -1,5 +1,7 @@
 # Режим: apply — Ассистент отклика в реальном времени
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 Интерактивный режим для заполнения формы отклика в браузере Playwright, который запускает этот проект. Читает экран, загружает контекст вакансии, генерирует персонализированные ответы.
 
 ## Требования

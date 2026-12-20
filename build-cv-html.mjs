@@ -40,6 +40,7 @@ import { tmpdir } from 'os';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { stripEmptySections } from './cv-sections-core.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { assertAuthoritativeCvIfRequired, assertTemplateCvAllowed } from './lib/authoritative-cv-preflight.mjs';
 import { validateLockedSections, sectionKey } from './generate-pdf.mjs';
 import { readLockedSections } from './theme-style.mjs';
 import { hasRequiredFields, validatePayload } from './lib/cv-payload-schema.mjs';
@@ -1044,6 +1045,14 @@ async function main() {
   if (args.includes('--test')) {
     await runSelfTest();
     return;
+  }
+
+  try {
+    if (args.includes('--markdown')) assertAuthoritativeCvIfRequired();
+    else assertTemplateCvAllowed();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
   }
 
   if (args.includes('--markdown')) {

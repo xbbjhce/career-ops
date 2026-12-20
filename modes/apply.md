@@ -1,5 +1,9 @@
 # Mode: apply — Live Application Assistant
 
+## Authoritative CV integrity preflight (mandatory, including direct invocation)
+
+Before reading `cv.md`, resolving a tailored CV, or drafting application content from CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on JSON `status: "PASS"` and exit code 0. On `BLOCKED`, stop before drafting or form interaction and report the receipt; never fall back to an older CV or rewrite/approve the derivative.
+
 > Apply `voice-dna.md` (if present) to free-text answers and cover-letter fields — full guardrail, conversational voice included (Tier 1 + Tier 2). See `_writing.md` → Voice DNA.
 
 Interactive mode for filling out an application form. Open the form in a Playwright browser this project launches, load the previous context of the job, and generate a response for each question.

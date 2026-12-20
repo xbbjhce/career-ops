@@ -1,5 +1,7 @@
 # Mod: auto-pipeline — Tam Otomatik Süreç
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 Kullanıcı açık bir alt komut (sub-command) olmadan bir İş Tanımı (JD) (metin veya URL) yapıştırdığında, TÜM süreci sırasıyla yürütün:
 
 ## Adım 0 — JD'yi Çıkar

@@ -31,6 +31,7 @@ import { canonicalize, extractSkills, SKILL_PATTERN } from './skill-extract.mjs'
 import { isMainModule } from './lib/is-main-module.mjs';
 import { join } from 'path';
 import { getCareerOpsRoot } from './path-resolver.mjs';
+import { assertAuthoritativeCvIfRequired } from './lib/authoritative-cv-preflight.mjs';
 import { normalizePandocLine, toPlainText } from './lib/cv-markdown.mjs';
 
 // ── Config ──────────────────────────────────────────────────────────
@@ -1240,6 +1241,12 @@ if (isMainModule(import.meta.url)) {
 if (selfTestMode) {
   runSelfTest();
 } else {
+  try {
+    assertAuthoritativeCvIfRequired();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
   if (!jdPathArg || !existsSync(jdPathArg)) {
     console.error('Usage: node jd-skill-gap.mjs <jd-file> [--summary]');
     console.error('       node jd-skill-gap.mjs --self-test');

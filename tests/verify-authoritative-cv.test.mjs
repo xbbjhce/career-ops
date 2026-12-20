@@ -95,6 +95,23 @@ test('registration supports a future approved CV document version', t => {
   assert.equal(result.document_version, '70');
 });
 
+test('direct CV builder invocation blocks on stale derivative before touching payload/output', t => {
+  const f = fixture(); t.after(f.clean);
+  mkdirSync(join(f.root, 'config'));
+  writeFileSync(join(f.root, 'config', 'cv-authority-required'), 'required');
+  writeFileSync(join(f.root, 'cv.md'), 'stale derivative');
+  const output = join(f.root, 'output', 'must-not-exist.html');
+  const run = spawnSync(process.execPath, [join(repoRoot, 'build-cv-html.mjs'),
+    join(f.root, 'missing-input.json'), output], {
+    cwd: repoRoot,
+    env: { ...process.env, CAREER_OPS_ROOT: f.root },
+    encoding: 'utf8',
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /derivative-hash-mismatch/);
+  assert.equal(existsSync(output), false);
+});
+
 test('registered authority remains enforced when its marker is missing', t => {
   const f = fixture(); t.after(f.clean);
   const result = spawnSync(process.execPath, ['--input-type=module', '-e',
@@ -115,6 +132,54 @@ test('malformed authority marker blocks instead of disabling enforcement', t => 
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /marker is malformed/);
+});
+
+test('direct oferta evidence tool invocation blocks on modified master before reading JD/CV', t => {
+  const f = fixture(); t.after(f.clean);
+  mkdirSync(join(f.root, 'config'));
+  writeFileSync(join(f.root, 'config', 'cv-authority-required'), 'required');
+  writeFileSync(join(f.root, 'documents', 'master.docx'), 'modified source');
+  const jdPath = join(f.root, 'job.md');
+  writeFileSync(jdPath, '## Requirements\n- Python\n');
+  const run = spawnSync(process.execPath, [join(repoRoot, 'jd-skill-gap.mjs'), jdPath], {
+    cwd: repoRoot,
+    env: { ...process.env, CAREER_OPS_ROOT: f.root },
+    encoding: 'utf8',
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /master-size-mismatch/);
+  assert.equal(run.stdout, '');
+});
+
+test('direct DOCX helper invocation blocks on missing current master despite older master present', t => {
+  const f = fixture(); t.after(f.clean);
+  writeFileSync(join(f.root, 'documents', 'older.docx'), 'older source');
+  rmSync(join(f.root, 'documents', 'master.docx'));
+  mkdirSync(join(f.root, 'output'));
+  const output = join(f.root, 'output', 'must-not-exist.docx');
+  const helper = join(repoRoot, 'scripts', 'cv_revise_docx.py');
+  const run = spawnSync('python', [helper, '--output', output], {
+    cwd: repoRoot,
+    env: { ...process.env, CAREER_OPS_ROOT: f.root },
+    encoding: 'utf8',
+  });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /master-missing/);
+  assert.equal(existsSync(output), false);
+});
+
+test('direct workflow instructions require preflight before candidate CV evidence', async t => {
+  const f = await import('node:fs/promises');
+  const modes = [
+    'oferta.md', 'pdf.md', 'text.md', 'latex.md', 'apply.md', 'auto-pipeline.md', 'cv-revise.md',
+    'es/oferta.md', 'zh/oferta.md', 'zh-TW/oferta.md', 'da/oferta.md', 'pl/oferta.md',
+    'pt/oferta.md', 'ru/oferta.md', 'ua/oferta.md', 'zh-TW/apply.md', 'zh/apply.md',
+    'da/apply.md', 'sg/apply.md', 'ru/apply.md', 'ua/apply.md', 'tr/auto-pipeline.md', 'tr/pdf.md',
+  ];
+  for (const mode of modes) {
+    const content = await f.readFile(new URL(`../modes/${mode}`, import.meta.url), 'utf8');
+    assert.match(content, /verify-authoritative-cv\.mjs/);
+  }
 });
 
 for (const mode of ['gambit', 'proposal']) {

@@ -1,5 +1,7 @@
 # Mode: oferta -- Fuld evaluering A-F
 
+**Authoritative CV integrity preflight (mandatory, including direct invocation):** Before using candidate CV evidence, run `node verify-authoritative-cv.mjs` from the repository root. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt. Never fall back to an older master or rewrite/approve the derivative automatically.
+
 Når kandidaten indsætter et opslag (tekst eller URL), så lever ALTID alle 6 blokke.
 
 ## Trin 0 -- Arketype-detektion
