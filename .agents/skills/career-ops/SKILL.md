@@ -22,6 +22,8 @@ Before reading any repo-relative path, derive `PROJECT_ROOT` from this loaded `S
 
 Resolve every path in this router against one of these two roots, never against the process's current working directory. User Layer paths resolve against `DATA_ROOT`. They include `cv.md`, `article-digest.md`, `portals.yml`, `config/` (except the shipped `*.example.*` files), `data/`, `reports/`, `output/`, `interview-prep/`, `modes/_profile.md`, `modes/_custom.md`, `modes/_brief.md`, `batch/tracker-additions/`, and every other User Layer path in `DATA_CONTRACT.md`. Everything else (the other `modes/` files, scripts, templates, the `config/*.example.*` files) resolves against `PROJECT_ROOT`.
 
+**Authoritative CV preflight:** Before reading or using `cv.md`, the registered DOCX master, or tailored CV evidence in `oferta`, `auto-pipeline`, `pdf`, `text`, `latex`, `apply`, `cv-revise`, `gambit`, or `proposal`, run `node verify-authoritative-cv.mjs` from `PROJECT_ROOT`. For `gambit` and `proposal`, run it before any onboarding check with `doctor.mjs`, which also reads `cv.md`. Continue only on exit 0 and JSON `status: "PASS"`; otherwise stop and report the `BLOCKED` receipt or command error. Apply this in direct mode invocation too. Never fall back to an older source, rewrite the derivative, or approve a change automatically. The DOCX helper independently repeats the preflight.
+
 ## Invocation Notes
 
 - CLIs with slash-command registration can expose this router as `/career-ops`.

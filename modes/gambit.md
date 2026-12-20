@@ -23,6 +23,12 @@ quote it as an anomaly in G0 and continue.
 
 ## Step 0 — Load context
 
+**Authoritative CV preflight.** Before loading candidate context, run
+`node verify-authoritative-cv.mjs` from the repository root. Continue only on
+exit code 0 and JSON `status: "PASS"`. Otherwise, stop immediately and report
+the `BLOCKED` receipt or the command error. Do not read `cv.md`, fall back to
+an older CV, or draft anything after a failed check.
+
 `_shared.md` is already injected. Also read:
 - `modes/_profile.md` — especially `## Your Target Roles`, `## Your Adaptive
   Framing`, `## Your Natural Level & Company-Stage Calibration`, and

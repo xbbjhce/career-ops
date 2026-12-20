@@ -2,6 +2,12 @@
 
 Draft a job or Upwork proposal as a markdown file the candidate reviews and sends by hand. A proposal is a short, direct pitch tied to the job's own questions and the candidate's real track record.
 
+**Authoritative CV preflight.** Before loading candidate context, run
+`node verify-authoritative-cv.mjs` from the repository root. Continue only on
+exit code 0 and JSON `status: "PASS"`. Otherwise, stop immediately and report
+the `BLOCKED` receipt or the command error. Do not read `cv.md`, fall back to
+an older CV, or draft anything after a failed check.
+
 It is NOT:
 - `cover`: a full cover letter for a job application.
 - `email`: a formal application email.
